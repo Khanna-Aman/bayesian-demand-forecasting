@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-This project implements a complete Bayesian probabilistic forecasting system for e-commerce demand estimation and inventory optimization. It combines hierarchical Bayesian modeling, MCMC inference, and decision theory to quantify demand uncertainty and recommend optimal inventory levels that minimize expected costs.
+This repository contains a fully executed Bayesian forecasting study on simulated e-commerce demand. It combines hierarchical Bayesian modelling, MCMC inference, posterior prediction, and decision theory to quantify uncertainty and study inventory decisions under different holding and stockout costs.
 
 ## Problem Statement
 
@@ -216,9 +216,8 @@ Execute cells sequentially from top to bottom. Each section is self-contained an
 
 ## Author Notes
 
-This project demonstrates production-grade Bayesian inference for real-world decision-making. The code is modular, well-documented, and ready for extension with real data and additional features. All statistical methods are grounded in rigorous probability theory and best practices from the MITx MicroMasters program in Statistics and Data Science.
+This project is an educational, reproducible study of Bayesian inference and decision-making on simulated data. The notebook is fully executed and documented, and is ready to be extended with real demand data and additional model checks.
 
 ## License
 
 This project is provided as-is for educational and research purposes.
-

@@ -2,9 +2,10 @@
 venv/
 env/
 ENV/
+.venv/
 .venv
 
-# Python
+# Python build & caches
 __pycache__/
 *.py[cod]
 *$py.class
@@ -25,29 +26,26 @@ wheels/
 *.egg-info/
 .installed.cfg
 *.egg
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 
 # Jupyter Notebook
-.ipynb_checkpoints
+.ipynb_checkpoints/
 *.ipynb_checkpoints
 
-# IDE
+# IDE & OS
 .vscode/
 .idea/
 *.swp
 *.swo
 *~
 .DS_Store
-
-# OS
 Thumbs.db
-.DS_Store
 
-# Data
+# Local data artifacts & logs
 *.csv
 *.xlsx
 *.xls
 *.parquet
-
-# Logs
 *.log
-

@@ -1,0 +1,75 @@
+[build-system]
+requires = ["setuptools>=77.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bayesian-demand-forecasting"
+version = "1.0.0"
+description = "Hierarchical Bayesian demand forecasting in PyMC with temporal holdout calibration and asymmetric Newsvendor inventory optimization."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Aman Khanna" }]
+requires-python = ">=3.11"
+keywords = [
+    "bayesian-inference",
+    "hierarchical-modeling",
+    "pymc",
+    "demand-forecasting",
+    "newsvendor",
+    "inventory-optimization",
+    "decision-theory",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Mathematics",
+]
+dependencies = [
+    "numpy>=1.26.0",
+    "pandas>=2.2.0",
+    "scipy>=1.13.0",
+    "pymc>=5.20.0",
+    "arviz>=0.20.0",
+]
+
+[project.optional-dependencies]
+charts = [
+    "matplotlib>=3.9.0",
+]
+dev = [
+    "matplotlib>=3.9.0",
+    "pytest>=8.0.0",
+    "ruff>=0.9.0",
+    "mypy>=1.13.0",
+    "pandas-stubs>=2.2.0",
+]
+
+[project.scripts]
+bayesian-demand = "bayesian_demand.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+bayesian_demand = ["data/*.json", "py.typed"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unreachable = true
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

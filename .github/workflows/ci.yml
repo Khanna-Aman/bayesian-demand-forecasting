@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-and-typecheck:
+    name: lint & typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install package and static checks
+        run: python -m pip install --upgrade pip && python -m pip install -e ".[dev]"
+
+      - name: Run Ruff
+        run: ruff check src/ tests/ scripts/
+
+      - name: Run Mypy (strict)
+        run: mypy src/
+
+  test:
+    name: tests (py${{ matrix.python }} on ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Install package and test dependencies
+        run: python -m pip install --upgrade pip && python -m pip install -e ".[dev]" build
+
+      - name: Run deterministic pytest suite (including PyMC prior-predictive smoke)
+        run: python -m pytest tests/ -v
+
+      - name: Verify non-editable wheel install and CLI from outside repo
+        run: |
+          python -m build --wheel --outdir /tmp/bdf-dist
+          python -m venv /tmp/bdf-wheel-env
+          /tmp/bdf-wheel-env/bin/pip install --upgrade pip
+          /tmp/bdf-wheel-env/bin/pip install /tmp/bdf-dist/*.whl
+          (cd /tmp && /tmp/bdf-wheel-env/bin/bayesian-demand summary --regime all)
+          (cd /tmp && /tmp/bdf-wheel-env/bin/bayesian-demand optimize --regime sparse_cold_start --category Sports --json)
+
+  charts:
+    name: verify chart generation
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install chart dependencies
+        run: python -m pip install --upgrade pip && python -m pip install -e ".[charts]"
+
+      - name: Regenerate probabilistic PNG figures into temp dir
+        run: |
+          python scripts/generate_charts.py --ledger data/backtest_metrics.json --out-dir /tmp/bdf-charts
+          ls -lh /tmp/bdf-charts/*.png
